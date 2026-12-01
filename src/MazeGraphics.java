@@ -5,9 +5,8 @@ import java.util.Collections;
 import java.util.Random;
 
 
-public class MazeGraphics extends Canvas
-{
-	//these are instance variables
+public class MazeGraphics extends Canvas {
+    //these are instance variables
     private int rows; //size of the maze
     private int cols; //size of the maze
     private Maze maze;
@@ -15,20 +14,17 @@ public class MazeGraphics extends Canvas
     private int startY; //where tiles would start (set to 100)
     private int size; //how large the tile will be
 
-	
-	public MazeGraphics()
-	{
+
+    public MazeGraphics() {
         size = 95; //pixels per tile
         maze = null;
         rows = 0;
         cols = 0;
-	}
+    }
 
 
-
-	//code to draw the Brick will go here
-	public void paint( Graphics window )
-	{
+    //code to draw the Brick will go here
+    public void paint(Graphics window) {
         int availableWidth = getWidth() - 200;
         int availableHeight = getHeight() - 200;
 
@@ -64,7 +60,7 @@ public class MazeGraphics extends Canvas
                 //size + 4 = 2px before cell + size cell + 2 px after cell
                 //adjusted what gets moved around the most as per the wall locations
                 if (maze.getGrid()[r][c].hasWall(Tile.topWall)) {
-                    window.fillRect(x - wall/2, y - wall/2, size + wall, wall);
+                    window.fillRect(x - wall / 2, y - wall / 2, size + wall, wall);
                 }
 
                 if (maze.getGrid()[r][c].hasWall(Tile.bottomWall)) {
@@ -80,14 +76,19 @@ public class MazeGraphics extends Canvas
 
             }
         }
+
+
         //TEMPORARY - mark start
         window.setColor(Color.green);
         window.setFont(new Font("Comic Sans", Font.BOLD, 20));
-        window.drawString("S", startX + size/2 -6, startY+size/2);
+        window.drawString("S", startX + size / 2 - 6, startY + size / 2);
 
         window.setColor(Color.red);
         window.setFont(new Font("Comic Sans", Font.BOLD, 20));
-        window.drawString("E", (startX + (cols -1) * size) + size / 2 + 6, (startY + (rows-1) * size) + size/2 -7);
+        window.drawString("E", (startX + (cols - 1) * size) + size / 2 + 6, (startY + (rows - 1) * size) + size / 2 - 7);
 //        window.fillRect(, , size, size); //DOOR WAY TO BE ADDED
-}
+    }
+    public Maze getMaze() {
+        return maze;
+    }
 }
