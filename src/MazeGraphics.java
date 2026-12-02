@@ -94,6 +94,20 @@ public class MazeGraphics extends JPanel implements Runnable {
                 }
 
             }
+            int row = -1;
+            int col = -1;
+
+            //add diamond here
+            ArrayList<Integer> coordinates = new ArrayList<>();
+                row = (int)(maze.getGrid().length*Math.random()+1);
+                col = (int)(maze.getGrid()[0].length*Math.random()+1);
+
+                int xco = 95*row+startX;
+                int yco = 95*col+startY;
+
+                window.setColor(Color.green);
+                window.fillRect(xco+30,yco+30,30,30);
+
         }
         //draw player
         if (p != null) {
@@ -114,6 +128,9 @@ public class MazeGraphics extends JPanel implements Runnable {
     public int getTileSize() {
         return size;
     }
+
+
+
     //animation
     public void run() {
         try {
