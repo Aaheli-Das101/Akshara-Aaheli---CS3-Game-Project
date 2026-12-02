@@ -105,10 +105,12 @@ public class MazeGraphics extends JPanel implements Runnable {
                 int xco = 95*row+startX;
                 int yco = 95*col+startY;
 
-                window.setColor(Color.green);
+                window.setColor(Color.blue);
                 window.fillRect(xco+30,yco+30,30,30);
 
         }
+
+        window.setColor(Color.white);
         //draw player
         if (p != null) {
             p.draw(window);
