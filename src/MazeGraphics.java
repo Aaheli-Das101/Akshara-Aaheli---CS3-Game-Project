@@ -1,11 +1,10 @@
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Random;
+import java.awt.Graphics;
+import java.awt.Color;
+import javax.swing.*;
+import java.util.*;
+import java.awt.MouseInfo;
 
-
-public class MazeGraphics extends Canvas {
+public class MazeGraphics extends JPanel implements Runnable {
     //these are instance variables
     private int rows; //size of the maze
     private int cols; //size of the maze
@@ -13,6 +12,7 @@ public class MazeGraphics extends Canvas {
     private int startX; //where tiles would start (set to 100)
     private int startY; //where tiles would start (set to 100)
     private int size; //how large the tile will be
+    private Player p; //so the player can spawn in and be drawn
 
 
     public MazeGraphics() {
@@ -20,6 +20,8 @@ public class MazeGraphics extends Canvas {
         maze = null;
         rows = 0;
         cols = 0;
+        p = null;
+        new Thread(this).start();
     }
 
 
@@ -28,22 +30,41 @@ public class MazeGraphics extends Canvas {
         int availableWidth = getWidth() - 200;
         int availableHeight = getHeight() - 200;
 
-        cols = availableWidth / size;
-        rows = availableHeight / size;
+        int newCols = availableWidth / size;
+        int newRows = availableHeight / size;
 
-        maze = new Maze(rows, cols);
-        maze.generate();
+        //window is large enough
+        if (newRows <= 0 || newCols <= 0) {
+            return;
+        }
+
+        //so that a new a maze is not generated every frame - constant maze
+        if (maze == null || newRows != rows || newCols != cols) {
+
+            rows = newRows;
+            cols = newCols;
+
+            maze = new Maze(rows, cols);
+            maze.generate();
+        }
 
         int mazeWidth = cols * size;
         startX = (getWidth() - mazeWidth) / 2; //center in middle
         startY = 100;
 
+        //creating the player
+        if (p == null) {
+            p = new Player(this); //use maze graphics object ot make the plater
+
+            addKeyListener(p); //let it see the keys pressed/released
+            setFocusable(true);
+            requestFocusInWindow();
+        }
 
         //background
         window.setColor(Color.black);
         window.fillRect(0, 0, getWidth(), getHeight());
 
-        //check available spaceto work with
 
         //walls
         window.setColor(Color.white);
@@ -52,8 +73,6 @@ public class MazeGraphics extends Canvas {
             for (int c = 0; c < cols; c++) {
                 int x = startX + c * size; //moving left and right and ensuring that it actually moves
                 int y = startY + r * size; //moving up and down
-
-
                 //if beginning at index 0 (top and left) no size added. right + bottom have size added to access the very bottom lien
                 //wall is 4 pixels wide (hence the 4 in size and height)
                 //the 2 comes from moving it around to be directly in the middle of that grid line (half above and half below)
@@ -76,19 +95,43 @@ public class MazeGraphics extends Canvas {
 
             }
         }
-
-
-        //TEMPORARY - mark start
-        window.setColor(Color.green);
-        window.setFont(new Font("Comic Sans", Font.BOLD, 20));
-        window.drawString("S", startX + size / 2 - 6, startY + size / 2);
-
-        window.setColor(Color.red);
-        window.setFont(new Font("Comic Sans", Font.BOLD, 20));
-        window.drawString("E", (startX + (cols - 1) * size) + size / 2 + 6, (startY + (rows - 1) * size) + size / 2 - 7);
-//        window.fillRect(, , size, size); //DOOR WAY TO BE ADDED
+        //draw player
+        if (p != null) {
+            p.draw(window);
+        }
     }
     public Maze getMaze() {
         return maze;
+    }
+    public int getStartX() {
+        return startX;
+    }
+
+    public int getStartY() {
+        return startY;
+    }
+
+    public int getTileSize() {
+        return size;
+    }
+    //animation
+    public void run() {
+        try {
+            while (true) {
+
+                //wait 50 milliseconds before updating
+                Thread.sleep(50);
+
+                //move the player
+                if (p != null) {
+                    p.move();
+                }
+
+                //redraw everything
+                repaint();
+            }
+        }
+        catch (Exception e) {
+        }
     }
 }
