@@ -14,7 +14,7 @@ class BreakOutRunner extends JFrame
 		//use the ClassTester to test your classes
 		//before you start to write the full game
 		MazeGraphics m = new  MazeGraphics();
-		getContentPane().add( m);
+		getContentPane().add(m);
 
 		//uncomment this when ready to start
 		//building the game
