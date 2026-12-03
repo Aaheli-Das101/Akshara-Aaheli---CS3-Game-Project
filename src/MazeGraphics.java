@@ -125,7 +125,7 @@ public class MazeGraphics extends JPanel implements Runnable {
                     int xco = startX + b * size;
                     int yco = startY + a * size;
 
-                    window.drawImage(diamondSprite.getImage(), xco + 30, yco + 30, 30, 30, this);
+                    window.drawImage(diamondSprite.getImage(), xco + 30, yco + 30, 40, 40, this);
                 }
             }
         }
