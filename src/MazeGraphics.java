@@ -19,6 +19,8 @@ public class MazeGraphics extends JPanel implements Runnable {
     private ArrayList<Tile> diamonds;
     private ArrayList<Tile> visitedDiamonds;
     private ImageIcon diamondSprite;
+    private ImageIcon bricks;
+    private ImageIcon walls;
 
 
     public MazeGraphics() {
@@ -30,12 +32,26 @@ public class MazeGraphics extends JPanel implements Runnable {
         diamonds = new ArrayList<>();
         visitedDiamonds = new ArrayList<>();
         diamondSprite = new ImageIcon("diamond.png");
+        bricks = new ImageIcon("img.png");
+        walls = new ImageIcon("wall.png");
         new Thread(this).start();
     }
 
 
     //code to draw the Brick will go here
     public void paint(Graphics window) {
+        //background
+            int v = 0;
+            for (int times = 0; times < 10; times++) {
+                for (int col = 0; col < 10; col++) {
+                    window.drawImage(bricks.getImage(), 0 + col * 256, 0 + v * 144, 256, 144, this);
+                }
+                v++;
+            }
+
+
+
+
         int availableWidth = getWidth() - 200;
         int availableHeight = getHeight() - 200;
 
@@ -66,13 +82,9 @@ public class MazeGraphics extends JPanel implements Runnable {
             requestFocusInWindow();
         }
 
-        //background
-        window.setColor(Color.black);
-        window.fillRect(0, 0, getWidth(), getHeight());
 
         //walls
-        window.setColor(Color.white);
-        int wall = 4;
+        int wall = 8;
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 int x = startX + c * size; //moving left and right and ensuring that it actually moves
@@ -83,18 +95,18 @@ public class MazeGraphics extends JPanel implements Runnable {
                 //size + 4 = 2px before cell + size cell + 2 px after cell
                 //adjusted what gets moved around the most as per the wall locations
                 if (maze.getGrid()[r][c].hasWall(Tile.topWall)) {
-                    window.fillRect(x - wall / 2, y - wall / 2, size + wall, wall);
+                    window.drawImage(walls.getImage(), x - wall / 2, y - wall / 2, size + wall, wall, this);
                 }
 
                 if (maze.getGrid()[r][c].hasWall(Tile.bottomWall)) {
-                    window.fillRect(x - wall / 2, y + size - wall / 2, size + wall, wall);
+                    window.drawImage(walls.getImage(), x - wall / 2, y + size - wall / 2, size + wall, wall, this);
                 }
 
                 if (maze.getGrid()[r][c].hasWall(Tile.rightWall)) {
-                    window.fillRect(x + size - wall / 2, y - wall / 2, wall, size + wall);
+                    window.drawImage(walls.getImage(), x + size - wall / 2, y - wall / 2, wall, size + wall, this);
                 }
                 if (maze.getGrid()[r][c].hasWall(Tile.leftWall)) {
-                    window.fillRect(x - wall / 2, y - wall / 2, wall, size + wall);
+                    window.drawImage(walls.getImage(), x - wall / 2, y - wall / 2, wall, size + wall, this);
                 }
             }
         }
@@ -118,14 +130,12 @@ public class MazeGraphics extends JPanel implements Runnable {
             }
         }
 
-
-        window.setColor(Color.white);
         //draw player
         if (p != null) {
             p.draw(window);
         }
-    }
 
+    }
 
     public void generateDiamonds() {
         Tile[][] grid = maze.getGrid();
