@@ -1,6 +1,7 @@
 import java.awt.*;
 import javax.swing.*;
 import java.util.*;
+import javax.swing.ImageIcon;
 
 public class MazeGraphics extends JPanel implements Runnable {
     //these are instance variables
@@ -17,6 +18,7 @@ public class MazeGraphics extends JPanel implements Runnable {
 
     private ArrayList<Tile> diamonds;
     private ArrayList<Tile> visitedDiamonds;
+    private ImageIcon diamondSprite;
 
 
     public MazeGraphics() {
@@ -27,6 +29,7 @@ public class MazeGraphics extends JPanel implements Runnable {
         p = null;
         diamonds = new ArrayList<>();
         visitedDiamonds = new ArrayList<>();
+        diamondSprite = new ImageIcon("diamond.png");
         new Thread(this).start();
     }
 
@@ -110,8 +113,7 @@ public class MazeGraphics extends JPanel implements Runnable {
                     int xco = startX + b * size;
                     int yco = startY + a * size;
 
-                    window.setColor(Color.green);
-                    window.fillRect(xco + 30, yco + 30, 30, 30);
+                    window.drawImage(diamondSprite.getImage(), xco + 30, yco + 30, 30, 30, this);
                 }
             }
         }
