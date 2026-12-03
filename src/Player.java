@@ -30,6 +30,9 @@ public class Player implements KeyListener {
     //access to maze from graphics
     private MazeGraphics maze;
 
+    //number collected
+    private int score;
+
 
 
     public Player(MazeGraphics m) {
@@ -42,13 +45,15 @@ public class Player implements KeyListener {
 
         gravity = 0.5;
         onGround = true;
-        jumpStrength = -20;
+        jumpStrength = -25;
 
         width = 35; //of sprite not tile
         height = 35;
 
         x = maze.getStartX() + 30;
         y = maze.getStartY() + 30;
+
+        score = 0;
     }
 
     //check if at start so that the character can be changed only then
@@ -207,4 +212,8 @@ public class Player implements KeyListener {
         window.fillRect((int)x, (int)y, (int)width, (int)height);
     }
 
+    //getting player hitbox
+    public Rectangle getBounds() {
+        return new Rectangle((int)x, (int)y, (int)width, (int)height);
+    }
 }

@@ -1,18 +1,22 @@
-import java.awt.Graphics;
-import java.awt.Color;
+import java.awt.*;
 import javax.swing.*;
 import java.util.*;
-import java.awt.MouseInfo;
 
 public class MazeGraphics extends JPanel implements Runnable {
     //these are instance variables
     private int rows; //size of the maze
     private int cols; //size of the maze
+
     private Maze maze;
+
     private int startX; //where tiles would start (set to 100)
     private int startY; //where tiles would start (set to 100)
-    private int size; //how large the tile will be
+    private int size;//how large the tile will be
+
     private Player p; //so the player can spawn in and be drawn
+
+    private ArrayList<Tile> diamonds;
+    private ArrayList<Tile> visitedDiamonds;
 
 
     public MazeGraphics() {
@@ -21,6 +25,8 @@ public class MazeGraphics extends JPanel implements Runnable {
         rows = 0;
         cols = 0;
         p = null;
+        diamonds = new ArrayList<>();
+        visitedDiamonds = new ArrayList<>();
         new Thread(this).start();
     }
 
@@ -34,16 +40,12 @@ public class MazeGraphics extends JPanel implements Runnable {
         int newRows = availableHeight / size;
 
         //window is large enough
-        if (newRows <= 0 || newCols <= 0) {
-            return;
-        }
+        if (newRows <= 0 || newCols <= 0) return;
 
         //so that a new a maze is not generated every frame - constant maze
         if (maze == null || newRows != rows || newCols != cols) {
-
             rows = newRows;
             cols = newCols;
-
             maze = new Maze(rows, cols);
             maze.generate();
         }
@@ -64,7 +66,6 @@ public class MazeGraphics extends JPanel implements Runnable {
         //background
         window.setColor(Color.black);
         window.fillRect(0, 0, getWidth(), getHeight());
-
 
         //walls
         window.setColor(Color.white);
@@ -92,23 +93,29 @@ public class MazeGraphics extends JPanel implements Runnable {
                 if (maze.getGrid()[r][c].hasWall(Tile.leftWall)) {
                     window.fillRect(x - wall / 2, y - wall / 2, wall, size + wall);
                 }
-
             }
-            int row = -1;
-            int col = -1;
-
-            //add diamond here
-            ArrayList<Integer> coordinates = new ArrayList<>();
-                row = (int)(maze.getGrid().length*Math.random()+1);
-                col = (int)(maze.getGrid()[0].length*Math.random()+1);
-
-                int xco = 95*row+startX;
-                int yco = 95*col+startY;
-
-                window.setColor(Color.blue);
-                window.fillRect(xco+30,yco+30,30,30);
-
         }
+        //diamond logic here
+        if (diamonds.isEmpty()) generateDiamonds();
+        //draw diamonds
+        for (int a = 0; a < rows; a++) {
+            for (int b = 0; b < cols; b++) {
+
+                Tile current = maze.getGrid()[a][b];
+
+                //check if this tile contains a diamond
+                if (diamonds.contains(current)
+                        && !visitedDiamonds.contains(current)) {
+
+                    int xco = startX + b * size;
+                    int yco = startY + a * size;
+
+                    window.setColor(Color.green);
+                    window.fillRect(xco + 30, yco + 30, 30, 30);
+                }
+            }
+        }
+
 
         window.setColor(Color.white);
         //draw player
@@ -116,23 +123,147 @@ public class MazeGraphics extends JPanel implements Runnable {
             p.draw(window);
         }
     }
+
+
+    public void generateDiamonds() {
+        Tile[][] grid = maze.getGrid();
+
+        //find all tiles connected to the starting tile
+        boolean[][] reachable = findReachableTiles();
+
+        while (diamonds.size() < 12) {
+
+            int row = (int)(Math.random() * grid.length);
+            int col = (int)(Math.random() * grid[0].length);
+
+            Tile selected = grid[row][col];
+
+            //skip the starting tile and end tile and any inaccessible squares
+            if ((row == 0 && col == 0) || (row == maze.getGrid().length-1 && col == maze.getGrid()[0].length-1) || !reachable[row][col]) {
+                continue;
+            }
+
+            //skip tiles that already have a diamond
+            if (diamonds.contains(selected)) {
+                continue;
+            }
+            //check surrounding tiles (no tiles in a row - at least 2 tiles from each other)
+            boolean tooClose = false;
+
+            for (Tile diamond : diamonds) {
+                for (int r = 0; r < grid.length; r++) {
+                    for (int c = 0; c < grid[0].length; c++) {
+
+                        if (grid[r][c] == diamond) {
+
+                            //check if the new diamond is adjacent
+                            if (Math.abs(row - r) <= 1 &&
+                                    Math.abs(col - c) <= 1) {
+                                tooClose = true;
+                            }
+                        }
+                    }
+                }
+            }
+            //only add if it isn't next to another diamond
+            if (!tooClose) {
+                diamonds.add(selected);
+            }
+        }
+    }
+
+    //use BFS to see what tiles are reachable and can be used for the diamond locations
+    public boolean[][] findReachableTiles() {
+
+        Tile[][] grid = maze.getGrid();
+
+        boolean[][] visited = new boolean[grid.length][grid[0].length];
+
+        Queue<int[]> queue = new LinkedList<>();
+
+        //start at the top-left tile
+        queue.add(new int[]{0, 0});
+        visited[0][0] = true;
+
+        while (!queue.isEmpty()) {
+
+            int[] current = queue.remove();
+
+            int r = current[0];
+            int c = current[1];
+
+            //move UP if there is no top wall
+            if (r > 0 && !grid[r][c].hasWall(Tile.topWall)
+                    && !visited[r - 1][c]) {
+
+                visited[r - 1][c] = true;
+                queue.add(new int[]{r - 1, c});
+            }
+
+            //move DOWN if there is no bottom wall
+            if (r < grid.length - 1
+                    && !grid[r][c].hasWall(Tile.bottomWall)
+                    && !visited[r + 1][c]) {
+
+                visited[r + 1][c] = true;
+                queue.add(new int[]{r + 1, c});
+            }
+
+            //move LEFT if there is no left wall
+            if (c > 0 && !grid[r][c].hasWall(Tile.leftWall)
+                    && !visited[r][c - 1]) {
+
+                visited[r][c - 1] = true;
+                queue.add(new int[]{r, c - 1});
+            }
+
+            //move RIGHT if there is no right wall
+            if (c < grid[0].length - 1
+                    && !grid[r][c].hasWall(Tile.rightWall)
+                    && !visited[r][c + 1]) {
+
+                visited[r][c + 1] = true;
+                queue.add(new int[]{r, c + 1});
+            }
+        }
+
+        return visited;
+    }
+    //check collisions between player and diamonds - disappear once collected
+    public void collectEmAll() {
+        Tile[][] grid = maze.getGrid();
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                Tile current = grid[r][c];
+                if (diamonds.contains(current) && !visitedDiamonds.contains(current)) {
+                    int xco = startX + c * size;
+                    int yco = startY + r * size;
+                    Rectangle diamond = new Rectangle(xco + 30, yco + 30, 30, 30);
+                    if (p.getBounds().intersects(diamond)) visitedDiamonds.add(current);
+                }
+            }
+        }
+    }
+
+
     public Maze getMaze() {
         return maze;
     }
     public int getStartX() {
         return startX;
     }
-
     public int getStartY() {
         return startY;
     }
-
     public int getTileSize() {
         return size;
     }
 
-
-
+    //start ending game - trigger end door to open
+    public boolean endGame() {
+        if (visitedDiamonds.size() == diamonds.size()) return true;
+        else return false;
+    }
     //animation
     public void run() {
         try {
@@ -144,6 +275,7 @@ public class MazeGraphics extends JPanel implements Runnable {
                 //move the player
                 if (p != null) {
                     p.move();
+                    collectEmAll();
                 }
 
                 //redraw everything
