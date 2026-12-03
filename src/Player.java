@@ -154,6 +154,7 @@ public class Player implements KeyListener {
             y = newY;
             onGround = false;
         }
+
         else {
             //stop at the wall
             y = oldY;

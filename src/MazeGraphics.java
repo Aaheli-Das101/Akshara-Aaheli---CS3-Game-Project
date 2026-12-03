@@ -271,7 +271,6 @@ public class MazeGraphics extends JPanel implements Runnable {
 
                 //wait 50 milliseconds before updating
                 Thread.sleep(50);
-
                 //move the player
                 if (p != null) {
                     p.move();

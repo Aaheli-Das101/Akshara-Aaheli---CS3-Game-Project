@@ -8,7 +8,6 @@ class BreakOutRunner extends JFrame
 	public BreakOutRunner()
 	{
 		super("Platformer Game <3");
-
 		setSize(WIDTH,HEIGHT);
 
 		//use the ClassTester to test your classes
