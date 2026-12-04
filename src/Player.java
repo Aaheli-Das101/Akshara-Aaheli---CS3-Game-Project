@@ -41,7 +41,7 @@ public class Player extends JPanel implements KeyListener {
         maze = m;
         waterGirl = true;
 
-        xspeed = 10; //may need to play around with these numbers
+        xspeed = 20; //may need to play around with these numbers
         velY = 10; //changed with gravty adn jumping
         horizVelo = 0; //because it is initially at rest
 
