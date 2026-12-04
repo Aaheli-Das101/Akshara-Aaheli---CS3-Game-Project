@@ -1,15 +1,17 @@
 import java.awt.*;
 import java.awt.event.*;
+import javax.swing.*;
 
-
-public class Player implements KeyListener {
+public class Player extends JPanel implements KeyListener {
 
     //position
     private double x;
     private double y;
 
     //water or Fire, True = Water. False = Fire.
-    private boolean waterFire;
+    private boolean waterGirl;
+    private ImageIcon girl;
+    private ImageIcon boy;
 
     //dimensions of main sprite (with regard to the tile size in case we change that later)
     private double width;
@@ -37,7 +39,7 @@ public class Player implements KeyListener {
 
     public Player(MazeGraphics m) {
         maze = m;
-        waterFire = true;
+        waterGirl = true;
 
         xspeed = 10; //may need to play around with these numbers
         velY = 10; //changed with gravty adn jumping
@@ -47,21 +49,22 @@ public class Player implements KeyListener {
         onGround = true;
         jumpStrength = -25;
 
-        width = 35; //of sprite not tile
-        height = 35;
+        width = 50; //of sprite not tile
+        height = 50;
 
         x = maze.getStartX() + 30;
         y = maze.getStartY() + 30;
 
         score = 0;
+
+        girl = new ImageIcon("watergirl.png");
+        boy = new ImageIcon("fireboy.png");
     }
 
     //check if at start so that the character can be changed only then
     public boolean isAtStart() {
         return x >= maze.getStartX() &&
-                x < maze.getStartX() + 95 &&
-                y >= maze.getStartY() &&
-                y < maze.getStartY() + 95;
+                x < maze.getStartX() + 95;
 
     }
 
@@ -80,7 +83,7 @@ public class Player implements KeyListener {
         }
 
         if (isAtStart() && key == KeyEvent.VK_E) {
-            waterFire = !waterFire; //switch to other character - will change to have them choose before maze even generated
+            waterGirl = !waterGirl; //switch to other character - will change to have them choose before maze even generated
         }
 
     }
@@ -203,14 +206,14 @@ public class Player implements KeyListener {
 
     public void draw(Graphics window) {
 
-        if (waterFire) {
-            window.setColor(Color.BLUE);
+        if (waterGirl) {
+            window.drawImage(girl.getImage(), (int)x, (int)y, (int)width, (int)height, this);
         }
         else {
-            window.setColor(Color.RED);
+            window.drawImage(boy.getImage(), (int)x, (int)y, (int)width, (int)height, this);
         }
 
-        window.fillRect((int)x, (int)y, (int)width, (int)height);
+
     }
 
     //getting player hitbox
