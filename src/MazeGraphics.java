@@ -143,7 +143,7 @@ public class MazeGraphics extends JPanel implements Runnable {
         //find all tiles connected to the starting tile
         boolean[][] reachable = findReachableTiles();
 
-        while (diamonds.size() < 12) {
+        while (diamonds.size() < 5) {
 
             int row = (int)(Math.random() * grid.length);
             int col = (int)(Math.random() * grid[0].length);
