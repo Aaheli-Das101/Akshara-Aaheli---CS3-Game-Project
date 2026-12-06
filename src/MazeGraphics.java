@@ -80,6 +80,8 @@ public class MazeGraphics extends JPanel implements Runnable {
             exit = new exitDoor(exitX, exitY, size); //make an exit door
         }
 
+
+
         int mazeWidth = cols * size;
         startX = (getWidth() - mazeWidth) / 2; //center in middle
         startY = 100;
@@ -91,6 +93,11 @@ public class MazeGraphics extends JPanel implements Runnable {
             addKeyListener(p); //let it see the keys pressed/released
             setFocusable(true);
             requestFocusInWindow();
+        }
+
+        // Draw the door based on the character and whether it is open
+        if (exit != null && p != null) {
+            exit.draw(window, p.isWaterGirl());
         }
 
 
@@ -145,12 +152,6 @@ public class MazeGraphics extends JPanel implements Runnable {
         if (p != null) {
             p.draw(window);
         }
-
-        //adjust the door
-        if (exit.isOpen()) window.setColor(Color.GREEN);
-        else window.setColor(Color.RED);
-        Rectangle door = exit.getBounds();
-        window.fillRect(door.x, door.y, door.width, door.height);
 
     }
 

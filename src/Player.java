@@ -220,4 +220,7 @@ public class Player extends JPanel implements KeyListener {
     public Rectangle getBounds() {
         return new Rectangle((int)x, (int)y, (int)width, (int)height);
     }
+    public boolean isWaterGirl() {
+        return waterGirl;
+    }
 }
