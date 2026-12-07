@@ -22,6 +22,12 @@ public class Tile
 		wall[walls] = false;
 	}
 
+	//add a wall to block any unnecessary gaps (the end falling thing)
+	public void addWall(int walls)
+	{
+		wall[walls] = true;
+	}
+
 
 	//Checks if there is a wall present
 	//Important in making the graphics for it (needs to create a rectangle there)
@@ -29,5 +35,4 @@ public class Tile
 	{
 		return wall[walls];
 	}
-
 }

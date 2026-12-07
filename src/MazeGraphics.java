@@ -7,8 +7,8 @@ public class MazeGraphics extends JPanel implements Runnable {
     //these are instance variables
     private int rows; //size of the maze
     private int cols; //size of the maze
-
     private Maze maze;
+    private exitDoor exit;
 
     private int startX; //where tiles would start (set to 100)
     private int startY; //where tiles would start (set to 100)
@@ -34,6 +34,7 @@ public class MazeGraphics extends JPanel implements Runnable {
         diamondSprite = new ImageIcon("diamond.png");
         bricks = new ImageIcon("img.png");
         walls = new ImageIcon("wall.png");
+        exit = null;
         new Thread(this).start();
     }
 
@@ -62,12 +63,24 @@ public class MazeGraphics extends JPanel implements Runnable {
         if (newRows <= 0 || newCols <= 0) return;
 
         //so that a new a maze is not generated every frame - constant maze
-        if (maze == null || newRows != rows || newCols != cols) {
+        if (maze == null || newRows != rows || newCols != cols || exit == null) {
             rows = newRows;
             cols = newCols;
             maze = new Maze(rows, cols);
             maze.generate();
+
+            //fill in that exit gap that used to be there
+            Tile[][] grid = maze.getGrid();
+            Tile exitTile = grid[rows - 1][cols - 1];
+            exitTile.addWall(Tile.bottomWall);
+
+            //add the exit door and have it open when diamonds collected
+            int exitX = startX + (cols) * size; //get the last tile of the grid
+            int exitY = startY + (rows) * size; //last tile y val
+            exit = new exitDoor(exitX, exitY, size); //make an exit door
         }
+
+
 
         int mazeWidth = cols * size;
         startX = (getWidth() - mazeWidth) / 2; //center in middle
@@ -80,6 +93,11 @@ public class MazeGraphics extends JPanel implements Runnable {
             addKeyListener(p); //let it see the keys pressed/released
             setFocusable(true);
             requestFocusInWindow();
+        }
+
+        // Draw the door based on the character and whether it is open
+        if (exit != null && p != null) {
+            exit.draw(window, p.isWaterGirl());
         }
 
 
@@ -287,6 +305,8 @@ public class MazeGraphics extends JPanel implements Runnable {
                 if (p != null) {
                     p.move();
                     collectEmAll();
+                    if (endGame()) exit.openDoor();
+                    else exit.closeDoor();
                 }
 
                 //redraw everything
