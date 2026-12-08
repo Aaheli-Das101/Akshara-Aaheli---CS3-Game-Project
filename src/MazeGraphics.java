@@ -2,6 +2,8 @@ import java.awt.*;
 import javax.swing.*;
 import java.util.*;
 import javax.swing.ImageIcon;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class MazeGraphics extends JPanel implements Runnable {
     //these are instance variables
@@ -21,9 +23,11 @@ public class MazeGraphics extends JPanel implements Runnable {
     private ImageIcon diamondSprite;
     private ImageIcon bricks;
     private ImageIcon walls;
+    private Timer timer;
 
 
     public MazeGraphics() {
+        timer = new Timer();
         size = 95; //pixels per tile
         maze = null;
         rows = 0;
@@ -42,15 +46,13 @@ public class MazeGraphics extends JPanel implements Runnable {
     //code to draw the Brick will go here
     public void paint(Graphics window) {
         //background
-            int v = 0;
-            for (int times = 0; times < 10; times++) {
-                for (int col = 0; col < 10; col++) {
-                    window.drawImage(bricks.getImage(), 0 + col * 256, 0 + v * 144, 256, 144, this);
-                }
-                v++;
+        int v = 0;
+        for (int times = 0; times < 10; times++) {
+            for (int col = 0; col < 10; col++) {
+                window.drawImage(bricks.getImage(), 0 + col * 256, 0 + v * 144, 256, 144, this);
             }
-
-
+            v++;
+        }
 
 
         int availableWidth = getWidth() - 200;
@@ -79,7 +81,6 @@ public class MazeGraphics extends JPanel implements Runnable {
             int exitY = startY + (rows) * size; //last tile y val
             exit = new exitDoor(exitX, exitY, size); //make an exit door
         }
-
 
 
         int mazeWidth = cols * size;
@@ -152,6 +153,22 @@ public class MazeGraphics extends JPanel implements Runnable {
         if (p != null) {
             p.draw(window);
         }
+
+        TimerTask task = new TimerTask(){
+            int count = 10;
+
+            @Override
+            public void run () {
+                System.out.println(count);
+                count--;
+                if (count < 0) {
+                    System.out.println("Time's up!");
+                    timer.cancel();
+                }
+            }
+        };
+
+        timer.scheduleAtFixedRate(task, 0, 1000);
 
     }
 
@@ -259,6 +276,7 @@ public class MazeGraphics extends JPanel implements Runnable {
 
         return visited;
     }
+
     //check collisions between player and diamonds - disappear once collected
     public void collectEmAll() {
         Tile[][] grid = maze.getGrid();
@@ -294,6 +312,7 @@ public class MazeGraphics extends JPanel implements Runnable {
         if (visitedDiamonds.size() == diamonds.size()) return true;
         else return false;
     }
+
     //animation
     public void run() {
         try {
