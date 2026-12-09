@@ -23,11 +23,8 @@ public class MazeGraphics extends JPanel implements Runnable {
     private ImageIcon diamondSprite;
     private ImageIcon bricks;
     private ImageIcon walls;
-    private Timer timer;
-
 
     public MazeGraphics() {
-        timer = new Timer();
         size = 95; //pixels per tile
         maze = null;
         rows = 0;
@@ -153,22 +150,6 @@ public class MazeGraphics extends JPanel implements Runnable {
         if (p != null) {
             p.draw(window);
         }
-
-        TimerTask task = new TimerTask(){
-            int count = 10;
-
-            @Override
-            public void run () {
-                System.out.println(count);
-                count--;
-                if (count < 0) {
-                    System.out.println("Time's up!");
-                    timer.cancel();
-                }
-            }
-        };
-
-        timer.scheduleAtFixedRate(task, 0, 1000);
 
     }
 
