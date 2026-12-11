@@ -189,7 +189,7 @@ public class MazeGraphics extends JPanel implements Runnable {
         }
 
         //draw timer
-        window.drawImage(timer.getImage(), 530 ,0, 250, 70, this);
+        window.drawImage(timer.getImage(), getWidth() / 2 - 10 ,0, 250, 70, this);
         window.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
         if (timeLeft > 0) {
             int min = 0;
@@ -208,9 +208,9 @@ public class MazeGraphics extends JPanel implements Runnable {
             }
 
             window.setColor(Color.BLACK);
-            window.drawString(m + ":" + s, 630, 27);
+            window.drawString(m + ":" + s, getWidth() / 2 + 90, 27);
             window.setColor(Color.YELLOW);
-            window.drawString(m + ":" + s, 628, 25);
+            window.drawString(m + ":" + s, getWidth() / 2 + 92, 25);
         } else {
             window.drawString("Time's up!", 20, 60);
         }
