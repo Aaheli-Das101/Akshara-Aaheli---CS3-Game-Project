@@ -31,13 +31,21 @@ public class MazeGraphics extends JPanel implements Runnable {
     //game over screen
     private GameOver gameOver;
 
+    //starting screen
+    private start startScreen;
+    private boolean gameStarted;
+    private boolean selectedWaterGirl;
+
 
     public MazeGraphics() {
         size = 120; //pixels per tile
         maze = null;
         rows = 0;
         cols = 0;
-        p = null;
+        p = new Player(this);
+        p.setWaterGirl(selectedWaterGirl);
+        addKeyListener(p);
+        setFocusable(true);
         playerVisible = true;
         diamonds = new ArrayList<>();
         visitedDiamonds = new ArrayList<>();
@@ -49,18 +57,19 @@ public class MazeGraphics extends JPanel implements Runnable {
         timeLeft = 120;
         ticks = 0;
         gameOver = null;
+        startScreen = new start();
+        gameStarted = false;
+        selectedWaterGirl = true;
         new Thread(this).start();
     }
 
-    public void reset(){
-        if (p != null) removeKeyListener(p);
+    public void reset() {
         maze = null;
         exit = null;
         rows = 0;
         cols = 0;
         diamonds.clear();
         visitedDiamonds.clear();
-        p = null;
         playerVisible = true;
         timeLeft = 120;
         ticks = 0;
@@ -71,6 +80,12 @@ public class MazeGraphics extends JPanel implements Runnable {
 
     //code to draw the Brick will go here
     public void paint(Graphics window) {
+        //start screen
+        if (!gameStarted) {
+            startScreen.draw(window, getWidth(), getHeight(), selectedWaterGirl);
+            return;
+        }
+
         //background
             int v = 0;
             for (int times = 0; times < 10; times++) {
@@ -115,16 +130,7 @@ public class MazeGraphics extends JPanel implements Runnable {
             int exitX = startX + (cols-1) * size; //get the last tile of the grid
             int exitY = startY + (rows-1) * size; //last tile y val
             exit = new exitDoor(exitX, exitY, size); //make an exit door
-        }
-
-
-        //creating the player
-        if (p == null) {
-            p = new Player(this); //use maze graphics object ot make the plater
-
-            addKeyListener(p); //let it see the keys pressed/released
-            setFocusable(true);
-            requestFocusInWindow();
+            p.setStartPosition();
         }
 
         if (exit != null && p != null) {
@@ -338,7 +344,6 @@ public class MazeGraphics extends JPanel implements Runnable {
         }
     }
 
-
     public Maze getMaze() {
         return maze;
     }
@@ -352,6 +357,24 @@ public class MazeGraphics extends JPanel implements Runnable {
         return size;
     }
     public boolean timeUp() {return timeLeft <= 0;}
+    public boolean isGameStarted() {
+        return gameStarted;
+    }
+    public void startGame() {
+        gameStarted = true;
+        reset();
+
+        p.setWaterGirl(selectedWaterGirl);
+
+        repaint();
+        requestFocusInWindow();
+    }
+
+    public void switchCharacter() {
+        selectedWaterGirl = !selectedWaterGirl;
+        p.setWaterGirl(selectedWaterGirl);
+        repaint();
+    }
 
     public GameOver getGameOver() {
         return gameOver;
@@ -375,7 +398,7 @@ public class MazeGraphics extends JPanel implements Runnable {
                     ticks = 0;
                 }
 
-                if (gameOver == null) {
+                if (gameStarted && gameOver == null) {
                     //player failed to collct all the diamonds or make it to the exit in time
                     if (timeUp() && !endGame()) gameOver = new GameOver(false);
                     else if (p != null) {

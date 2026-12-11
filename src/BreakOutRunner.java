@@ -20,9 +20,8 @@ class BreakOutRunner extends JFrame
 		//uncomment this when ready to start
 		//building the game
 		//getContentPane().add( new BreakOut() );
-				
 		setVisible(true);
-	
+
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 	}
 

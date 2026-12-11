@@ -32,8 +32,6 @@ public class Player extends JPanel implements KeyListener {
     //access to maze from graphics
     private MazeGraphics maze;
 
-    //number collected
-    private int score;
 
 
 
@@ -55,23 +53,27 @@ public class Player extends JPanel implements KeyListener {
         x = maze.getStartX() + 30;
         y = maze.getStartY() + 30;
 
-        score = 0;
 
         girl = new ImageIcon("watergirl.png");
         boy = new ImageIcon("fireboy.png");
-    }
-
-    //check if at start so that the character can be changed only then
-    public boolean isAtStart() {
-        return x >= maze.getStartX() &&
-                x < maze.getStartX() + 95;
-
     }
 
     //Key Listener Stuff here
     // NEED TO ADD THE ENTER + ACTIVATION STUFF TO START GAME WHEN SCREEN IS MADE
     public void keyPressed(KeyEvent e) {
         int key = e.getKeyCode();
+        if (!maze.isGameStarted()) {
+
+            if (key == KeyEvent.VK_E) {
+                maze.switchCharacter();
+            }
+
+            if (key == KeyEvent.VK_ENTER) {
+                maze.startGame();
+            }
+
+            return;
+        }
         if (key == KeyEvent.VK_LEFT || key == KeyEvent.VK_A) {
             horizVelo = -xspeed;
         }
@@ -82,9 +84,6 @@ public class Player extends JPanel implements KeyListener {
             jump();
         }
 
-        if (isAtStart() && key == KeyEvent.VK_E) {
-            waterGirl = !waterGirl; //switch to other character - will change to have them choose before maze even generated
-        }
 
         if(maze.getGameOver() != null && key == KeyEvent.VK_ENTER){
             maze.reset();
@@ -98,7 +97,16 @@ public class Player extends JPanel implements KeyListener {
             horizVelo = 0;
         }
     }
+
     public void keyTyped(KeyEvent e) {} //leave empty
+
+    public void setStartPosition() {
+        x = maze.getStartX() + 30;
+        y = maze.getStartY() + 30;
+        velY = 0;
+        horizVelo = 0;
+        onGround = true;
+    }
 
     //please don't noclip through a wall method
     public boolean hitsWall(double px, double py) {
@@ -226,5 +234,8 @@ public class Player extends JPanel implements KeyListener {
     }
     public boolean isWaterGirl() {
         return waterGirl;
+    }
+    public void setWaterGirl(boolean selected) {
+        waterGirl = selected;
     }
 }
