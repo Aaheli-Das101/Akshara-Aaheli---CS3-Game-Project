@@ -33,7 +33,7 @@ public class MazeGraphics extends JPanel implements Runnable {
 
 
     public MazeGraphics() {
-        size = 95; //pixels per tile
+        size = 120; //pixels per tile
         maze = null;
         rows = 0;
         cols = 0;

@@ -4,8 +4,8 @@ import java.util.TimerTask;
 
 class BreakOutRunner extends JFrame
 {
-	private static final int WIDTH = 2560;
-	private static final int HEIGHT = 1440;
+	private static final int WIDTH = 1920;
+	private static final int HEIGHT = 1200;
 
 	public BreakOutRunner()
 	{
