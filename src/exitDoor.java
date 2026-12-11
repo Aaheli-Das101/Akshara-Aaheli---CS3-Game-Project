@@ -15,7 +15,7 @@ public class exitDoor {
     public exitDoor(int x, int y, int size) {
 
         // Position of the door inside the final tile
-        doorBounds = new Rectangle(x + 25, y + 15, size - 50, size - 15);
+        doorBounds = new Rectangle(x+25, y, size-50 , size+5);
 
         open = false;
 

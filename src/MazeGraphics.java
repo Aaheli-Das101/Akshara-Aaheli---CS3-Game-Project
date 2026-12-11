@@ -15,6 +15,7 @@ public class MazeGraphics extends JPanel implements Runnable {
     private int size;//how large the tile will be
 
     private Player p; //so the player can spawn in and be drawn
+    private boolean playerVisible;
 
     private ArrayList<Tile> diamonds;
     private ArrayList<Tile> visitedDiamonds;
@@ -27,6 +28,9 @@ public class MazeGraphics extends JPanel implements Runnable {
     private int timeLeft ;   // seconds left
     private int ticks;
 
+    //game over screen
+    private GameOver gameOver;
+
 
     public MazeGraphics() {
         size = 95; //pixels per tile
@@ -34,6 +38,7 @@ public class MazeGraphics extends JPanel implements Runnable {
         rows = 0;
         cols = 0;
         p = null;
+        playerVisible = true;
         diamonds = new ArrayList<>();
         visitedDiamonds = new ArrayList<>();
         diamondSprite = new ImageIcon("diamond.png");
@@ -43,9 +48,26 @@ public class MazeGraphics extends JPanel implements Runnable {
         exit = null;
         timeLeft = 120;
         ticks = 0;
+        gameOver = null;
         new Thread(this).start();
     }
 
+    public void reset(){
+        if (p != null) removeKeyListener(p);
+        maze = null;
+        exit = null;
+        rows = 0;
+        cols = 0;
+        diamonds.clear();
+        visitedDiamonds.clear();
+        p = null;
+        playerVisible = true;
+        timeLeft = 120;
+        ticks = 0;
+        gameOver = null;
+        repaint();
+        requestFocusInWindow();
+    }
 
     //code to draw the Brick will go here
     public void paint(Graphics window) {
@@ -58,6 +80,12 @@ public class MazeGraphics extends JPanel implements Runnable {
                 v++;
             }
 
+        if (gameOver != null)
+        {
+            gameOver.draw(window, getWidth(), getHeight());
+            return;
+        }
+
         int availableWidth = getWidth() - 200;
         int availableHeight = getHeight() - 200;
 
@@ -66,6 +94,10 @@ public class MazeGraphics extends JPanel implements Runnable {
 
         //window is large enough
         if (newRows <= 0 || newCols <= 0) return;
+
+        int mazeWidth = newCols * size;
+        startX = (getWidth() - mazeWidth) / 2; //center in middle
+        startY = 100;
 
         //so that a new a maze is not generated every frame - constant maze
         if (maze == null || newRows != rows || newCols != cols || exit == null) {
@@ -80,16 +112,11 @@ public class MazeGraphics extends JPanel implements Runnable {
             exitTile.addWall(Tile.bottomWall);
 
             //add the exit door and have it open when diamonds collected
-            int exitX = startX + (cols) * size; //get the last tile of the grid
-            int exitY = startY + (rows) * size; //last tile y val
+            int exitX = startX + (cols-1) * size; //get the last tile of the grid
+            int exitY = startY + (rows-1) * size; //last tile y val
             exit = new exitDoor(exitX, exitY, size); //make an exit door
         }
 
-
-
-        int mazeWidth = cols * size;
-        startX = (getWidth() - mazeWidth) / 2; //center in middle
-        startY = 100;
 
         //creating the player
         if (p == null) {
@@ -100,7 +127,6 @@ public class MazeGraphics extends JPanel implements Runnable {
             requestFocusInWindow();
         }
 
-        // Draw the door based on the character and whether it is open
         if (exit != null && p != null) {
             exit.draw(window, p.isWaterGirl());
         }
@@ -133,6 +159,10 @@ public class MazeGraphics extends JPanel implements Runnable {
                 }
             }
         }
+
+        // Draw the door based on the character and whether it is open
+
+
         //diamond logic here
         if (diamonds.isEmpty()) generateDiamonds();
         //draw diamonds
@@ -154,11 +184,11 @@ public class MazeGraphics extends JPanel implements Runnable {
         }
 
         //draw player
-        if (p != null) {
+        if (p != null && playerVisible) {
             p.draw(window);
         }
 
-
+        //draw timer
         window.drawImage(timer.getImage(), 530 ,0, 250, 70, this);
         window.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
         if (timeLeft > 0) {
@@ -321,6 +351,11 @@ public class MazeGraphics extends JPanel implements Runnable {
     public int getTileSize() {
         return size;
     }
+    public boolean timeUp() {return timeLeft <= 0;}
+
+    public GameOver getGameOver() {
+        return gameOver;
+    }
 
     //start ending game - trigger end door to open
     public boolean endGame() {
@@ -339,13 +374,23 @@ public class MazeGraphics extends JPanel implements Runnable {
                     timeLeft--;
                     ticks = 0;
                 }
-                //move the player
-                if (p != null && timeLeft > 0) {
-                    p.move();
-                    collectEmAll();
-                    if (endGame()) exit.openDoor();
-                    else exit.closeDoor();
+
+                if (gameOver == null) {
+                    //player failed to collct all the diamonds or make it to the exit in time
+                    if (timeUp() && !endGame()) gameOver = new GameOver(false);
+                    else if (p != null) {
+                        p.move();
+                        collectEmAll();
+                        if (endGame()) exit.openDoor();
+                        else exit.closeDoor();
+                    }
+                    if (endGame() && exit != null && p != null && exit.playerEntered(p))
+                    {
+                        playerVisible = false;
+                        gameOver = new GameOver(true);
+                    }
                 }
+
 
                 //redraw everything
                 repaint();

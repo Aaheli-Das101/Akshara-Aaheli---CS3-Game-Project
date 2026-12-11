@@ -86,6 +86,10 @@ public class Player extends JPanel implements KeyListener {
             waterGirl = !waterGirl; //switch to other character - will change to have them choose before maze even generated
         }
 
+        if(maze.getGameOver() != null && key == KeyEvent.VK_ENTER){
+            maze.reset();
+        }
+
     }
     //need to add all key binds here
     public void keyReleased(KeyEvent e) {
