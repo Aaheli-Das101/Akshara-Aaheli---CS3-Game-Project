@@ -21,6 +21,11 @@ public class MazeGraphics extends JPanel implements Runnable {
     private ImageIcon diamondSprite;
     private ImageIcon bricks;
     private ImageIcon walls;
+    private ImageIcon timer;
+
+    //timer
+    private int timeLeft ;   // seconds left
+    private int ticks;
 
 
     public MazeGraphics() {
@@ -34,7 +39,10 @@ public class MazeGraphics extends JPanel implements Runnable {
         diamondSprite = new ImageIcon("diamond.png");
         bricks = new ImageIcon("img.png");
         walls = new ImageIcon("wall.png");
+        timer = new ImageIcon("timer.png");
         exit = null;
+        timeLeft = 120;
+        ticks = 0;
         new Thread(this).start();
     }
 
@@ -49,9 +57,6 @@ public class MazeGraphics extends JPanel implements Runnable {
                 }
                 v++;
             }
-
-
-
 
         int availableWidth = getWidth() - 200;
         int availableHeight = getHeight() - 200;
@@ -153,7 +158,35 @@ public class MazeGraphics extends JPanel implements Runnable {
             p.draw(window);
         }
 
+
+        window.drawImage(timer.getImage(), 530 ,0, 250, 70, this);
+        window.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
+        if (timeLeft > 0) {
+            int min = 0;
+            int sec = timeLeft;
+            while (sec >= 60) {
+                sec -= 60;
+                min++;
+            }
+            String m = "" + min;
+            String s = "" + sec;
+            if (min < 10){
+                m = "0" + min;
+            }
+            if (sec < 10) {
+                s = "0" + sec;
+            }
+
+            window.setColor(Color.BLACK);
+            window.drawString(m + ":" + s, 630, 27);
+            window.setColor(Color.YELLOW);
+            window.drawString(m + ":" + s, 628, 25);
+        } else {
+            window.drawString("Time's up!", 20, 60);
+        }
+
     }
+
 
     public void generateDiamonds() {
         Tile[][] grid = maze.getGrid();
@@ -301,8 +334,13 @@ public class MazeGraphics extends JPanel implements Runnable {
 
                 //wait 50 milliseconds before updating
                 Thread.sleep(50);
+                ticks++;
+                if (ticks == 20) {
+                    timeLeft--;
+                    ticks = 0;
+                }
                 //move the player
-                if (p != null) {
+                if (p != null && timeLeft > 0) {
                     p.move();
                     collectEmAll();
                     if (endGame()) exit.openDoor();
