@@ -2,8 +2,6 @@ import java.awt.*;
 import javax.swing.*;
 import java.util.*;
 import javax.swing.ImageIcon;
-import java.util.Timer;
-import java.util.TimerTask;
 
 public class MazeGraphics extends JPanel implements Runnable {
     //these are instance variables
@@ -23,6 +21,12 @@ public class MazeGraphics extends JPanel implements Runnable {
     private ImageIcon diamondSprite;
     private ImageIcon bricks;
     private ImageIcon walls;
+    private ImageIcon timer;
+
+    //timer
+    private int timeLeft ;   // seconds left
+    private int ticks;
+
 
     public MazeGraphics() {
         size = 95; //pixels per tile
@@ -35,7 +39,10 @@ public class MazeGraphics extends JPanel implements Runnable {
         diamondSprite = new ImageIcon("diamond.png");
         bricks = new ImageIcon("img.png");
         walls = new ImageIcon("wall.png");
+        timer = new ImageIcon("timer.png");
         exit = null;
+        timeLeft = 120;
+        ticks = 0;
         new Thread(this).start();
     }
 
@@ -43,14 +50,13 @@ public class MazeGraphics extends JPanel implements Runnable {
     //code to draw the Brick will go here
     public void paint(Graphics window) {
         //background
-        int v = 0;
-        for (int times = 0; times < 10; times++) {
-            for (int col = 0; col < 10; col++) {
-                window.drawImage(bricks.getImage(), 0 + col * 256, 0 + v * 144, 256, 144, this);
+            int v = 0;
+            for (int times = 0; times < 10; times++) {
+                for (int col = 0; col < 10; col++) {
+                    window.drawImage(bricks.getImage(), 0 + col * 256, 0 + v * 144, 256, 144, this);
+                }
+                v++;
             }
-            v++;
-        }
-
 
         int availableWidth = getWidth() - 200;
         int availableHeight = getHeight() - 200;
@@ -78,6 +84,7 @@ public class MazeGraphics extends JPanel implements Runnable {
             int exitY = startY + (rows) * size; //last tile y val
             exit = new exitDoor(exitX, exitY, size); //make an exit door
         }
+
 
 
         int mazeWidth = cols * size;
@@ -151,7 +158,35 @@ public class MazeGraphics extends JPanel implements Runnable {
             p.draw(window);
         }
 
+
+        window.drawImage(timer.getImage(), 530 ,0, 250, 70, this);
+        window.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
+        if (timeLeft > 0) {
+            int min = 0;
+            int sec = timeLeft;
+            while (sec >= 60) {
+                sec -= 60;
+                min++;
+            }
+            String m = "" + min;
+            String s = "" + sec;
+            if (min < 10){
+                m = "0" + min;
+            }
+            if (sec < 10) {
+                s = "0" + sec;
+            }
+
+            window.setColor(Color.BLACK);
+            window.drawString(m + ":" + s, 630, 27);
+            window.setColor(Color.YELLOW);
+            window.drawString(m + ":" + s, 628, 25);
+        } else {
+            window.drawString("Time's up!", 20, 60);
+        }
+
     }
+
 
     public void generateDiamonds() {
         Tile[][] grid = maze.getGrid();
@@ -257,7 +292,6 @@ public class MazeGraphics extends JPanel implements Runnable {
 
         return visited;
     }
-
     //check collisions between player and diamonds - disappear once collected
     public void collectEmAll() {
         Tile[][] grid = maze.getGrid();
@@ -293,7 +327,6 @@ public class MazeGraphics extends JPanel implements Runnable {
         if (visitedDiamonds.size() == diamonds.size()) return true;
         else return false;
     }
-
     //animation
     public void run() {
         try {
@@ -301,8 +334,13 @@ public class MazeGraphics extends JPanel implements Runnable {
 
                 //wait 50 milliseconds before updating
                 Thread.sleep(50);
+                ticks++;
+                if (ticks == 20) {
+                    timeLeft--;
+                    ticks = 0;
+                }
                 //move the player
-                if (p != null) {
+                if (p != null && timeLeft > 0) {
                     p.move();
                     collectEmAll();
                     if (endGame()) exit.openDoor();
